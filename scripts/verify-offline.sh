@@ -129,7 +129,9 @@ else
   pass "单文件大小" "无 >${MAX_FILE_MB}MB 文件"
 fi
 
-LFS_PTR=$(grep -rl "git-lfs.github.com/spec" "$SRC" --exclude-dir=.git 2>/dev/null | head -3)
+# 本地适配（2026-12-14）：锚定 LFS 指针首行格式，避免门禁脚本自身的
+# 检查字符串字面量被误判为指针文件（首跑实测假 FAIL）。
+LFS_PTR=$(grep -rl "^version https://git-lfs.github.com/spec" "$SRC" --exclude-dir=.git 2>/dev/null | head -3)
 if [ -n "$LFS_PTR" ]; then
   fail "LFS 指针" "存在未拉取的 LFS 指针文件: $(printf '%s' "$LFS_PTR" | tr '\n' ' ')"
 else
